@@ -1,7 +1,7 @@
 @extends('layouts.app')
 
 @section('title', 'User Role Management')
-@section('subtitle', 'Manage system access for Office Staff, Guards, and Administrators.')
+@section('subtitle', 'Manage system access for Office Personnel, Guards, and Administrators.')
 
 @section('content')
 <div class="table-container">
@@ -58,7 +58,7 @@
                         @if($user->role === 'admin')
                             <span class="badge" style="background: #fee2e2; color: #dc2626;">Administrator</span>
                         @elseif($user->role === 'office')
-                            <span class="badge" style="background: #e0e7ff; color: #4338ca;">Office Staff</span>
+                            <span class="badge" style="background: #e0e7ff; color: #4338ca;">Office Personnel</span>
                         @else
                             <span class="badge" style="background: #fef3c7; color: #d97706;">Guard</span>
                         @endif
@@ -143,7 +143,7 @@
                     <div style="margin-bottom: 1rem;">
                         <label class="form-label">System Role</label>
                         <select name="role" class="swal2-select custom-swal-input" style="border: 1px solid #d9d9d9; border-radius: 5px;" required>
-                            <option value="office">Office Staff</option>
+                            <option value="office">Office Personnel</option>
                             <option value="guard">Guard</option>
                             <option value="admin">Administrator</option>
                         </select>
@@ -214,7 +214,7 @@
                     <div style="margin-bottom: 1rem;">
                         <label class="form-label">System Role</label>
                         <select name="role" class="swal2-select custom-swal-input" style="border: 1px solid #d9d9d9; border-radius: 5px;" required>
-                            <option value="office" ${user.role === 'office' ? 'selected' : ''}>Office Staff</option>
+                            <option value="office" ${user.role === 'office' ? 'selected' : ''}>Office Personnel</option>
                             <option value="guard" ${user.role === 'guard' ? 'selected' : ''}>Guard</option>
                             <option value="admin" ${user.role === 'admin' ? 'selected' : ''}>Administrator</option>
                         </select>

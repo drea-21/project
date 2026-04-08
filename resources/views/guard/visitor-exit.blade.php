@@ -11,11 +11,7 @@
             <i class="ph ph-sign-out" style="color: #ef4444;"></i>
             Active Visitors Inside
         </h3>
-        <div style="width: 350px; position: relative;">
-            <i class="ph ph-magnifying-glass" style="position: absolute; left: 1rem; top: 50%; transform: translateY(-50%); color: #94a3b8;"></i>
-            <input type="text" id="visitorSearch" placeholder="Search name or plate..." 
-                style="width: 100%; padding: 0.8rem 1rem 0.8rem 2.8rem; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; font-size: 0.95rem; outline: none;">
-        </div>
+
     </div>
 
     <div class="table-wrapper">
@@ -80,18 +76,7 @@
     </div>
 </div>
 
-<script>
-    document.getElementById('visitorSearch').addEventListener('keyup', function() {
-        let searchValue = this.value.toLowerCase();
-        let rows = document.querySelectorAll('#visitorsTable tbody tr');
-        
-        rows.forEach(row => {
-            if (row.cells.length < 2) return; // Skip empty row
-            let text = row.innerText.toLowerCase();
-            row.style.display = text.includes(searchValue) ? '' : 'none';
-        });
-    });
-</script>
+
 
 <style>
     .badge { padding: 0.25rem 0.5rem; border-radius: 6px; font-size: 0.75rem; font-weight: 600; }

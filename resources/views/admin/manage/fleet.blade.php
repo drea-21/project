@@ -8,15 +8,7 @@
 
     {{-- ── Filter & Search Control Bar ── --}}
     <div class="stat-card-premium no-print" style="padding: 1.5rem; display: flex; flex-wrap: wrap; gap: 1.5rem; align-items: center; border-radius: 20px;">
-        <div style="flex: 1; min-width: 250px;">
-            <label style="display: block; font-size: 0.75rem; font-weight: 800; color: #94a3b8; text-transform: uppercase; margin-bottom: 0.5rem;">Quick Search</label>
-            <div style="position: relative;">
-                <i class="ph ph-magnifying-glass" style="position: absolute; left: 1rem; top: 50%; transform: translateY(-50%); color: #94a3b8;"></i>
-                <input type="text" id="fleetSearch" placeholder="Search brands, models, or categories..." 
-                       style="width: 100%; padding: 0.75rem 1rem 0.75rem 2.75rem; border-radius: 12px; border: 1px solid #e2e8f0; background: #f8fafc; font-weight: 700; color: #1e293b; outline: none; transition: 0.3s;"
-                       onkeyup="filterFleetData()">
-            </div>
-        </div>
+
         
         <div style="width: 180px;">
             <label style="display: block; font-size: 0.75rem; font-weight: 800; color: #94a3b8; text-transform: uppercase; margin-bottom: 0.5rem;">Filter by Category</label>
@@ -104,12 +96,7 @@
                 <span class="chain-pill">Step 2 — linked to Categories</span>
             </div>
             <div style="display: flex; gap: 0.75rem; align-items: center;">
-                <div style="position: relative; width: 220px;">
-                    <i class="ph ph-magnifying-glass" style="position: absolute; left: 0.75rem; top: 50%; transform: translateY(-50%); color: #94a3b8; font-size: 0.9rem;"></i>
-                    <input type="text" data-type="brand" placeholder="Search brands..." 
-                           style="width: 100%; padding: 0.5rem 0.75rem 0.5rem 2.25rem; border-radius: 8px; border: 1px solid #e2e8f0; font-size: 0.85rem;"
-                           onkeyup="filterTable(this)">
-                </div>
+
                 <button class="btn btn-primary" onclick="showAddBrandModal()">
                     <i class="ph ph-plus"></i> Add Brand
                 </button>
@@ -177,12 +164,7 @@
                 <span class="chain-pill">Step 3 — linked to Brands</span>
             </div>
             <div style="display: flex; gap: 0.75rem; align-items: center;">
-                <div style="position: relative; width: 220px;">
-                    <i class="ph ph-magnifying-glass" style="position: absolute; left: 0.75rem; top: 50%; transform: translateY(-50%); color: #94a3b8; font-size: 0.9rem;"></i>
-                    <input type="text" data-type="model" placeholder="Search models..." 
-                           style="width: 100%; padding: 0.5rem 0.75rem 0.5rem 2.25rem; border-radius: 8px; border: 1px solid #e2e8f0; font-size: 0.85rem;"
-                           onkeyup="filterTable(this)">
-                </div>
+
                 <button class="btn btn-primary" onclick="showAddModelModal()">
                     <i class="ph ph-plus"></i> Add Model
                 </button>

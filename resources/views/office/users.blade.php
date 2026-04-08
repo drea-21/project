@@ -27,15 +27,19 @@
         <div style="font-size: 1.75rem; font-weight: 800; color: #3b82f6; margin-top: 5px;">{{ $verifiedReg }}</div>
         <i class="ph-bold ph-list-checks" style="position: absolute; right: 1.5rem; top: 1.5rem; font-size: 2rem; color: #3b82f6; opacity: 0.1;"></i>
     </div>
+    <div class="stats-card" onclick="window.location.href='?filter=override'" style="background: white; padding: 1.5rem; border-radius: 20px; border: 1px solid {{ $overrideAlerts > 0 ? '#f59e0b' : '#e2e8f0' }}; position: relative; cursor: pointer; transition: 0.3s; {{ $overrideAlerts > 0 ? 'box-shadow: 0 0 15px rgba(245, 158, 11, 0.1);' : '' }}">
+        <div style="font-size: 0.8rem; font-weight: 800; color: #94a3b8; text-transform: uppercase;">Tag Override Alerts</div>
+        <div style="font-size: 1.75rem; font-weight: 800; color: #b45309; margin-top: 5px;">{{ $overrideAlerts }}</div>
+        <i class="ph-bold ph-warning-circle" style="position: absolute; right: 1.5rem; top: 1.5rem; font-size: 2rem; color: #f59e0b; opacity: 0.{{ $overrideAlerts > 0 ? '5' : '1' }};"></i>
+        @if(request('filter') === 'override')
+            <div style="position: absolute; bottom: 8px; right: 12px; font-size: 0.65rem; font-weight: 800; color: #b45309;">FILTER ACTIVE</div>
+        @endif
+    </div>
 </div>
 <div class="table-container">
     <div class="section-header" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px;">
         <div style="display: flex; gap: 1.25rem; align-items: center; flex: 1;">
-            <div style="position: relative; flex: 1; max-width: 450px;">
-                <i class="ph ph-magnifying-glass" style="position: absolute; left: 1rem; top: 50%; transform: translateY(-50%); color: #94a3b8;"></i>
-                <input type="text" id="searchInput" placeholder="Search by name, ID, or plate..." 
-                       style="width: 100%; padding: 0.85rem 1rem 0.85rem 2.75rem; border: 1px solid #e2e8f0; border-radius: 10px; outline: none; background: #f8fafc; font-size: 0.95rem;">
-            </div>
+
             
             <select id="roleFilter" style="padding: 0.85rem; border: 1px solid #e2e8f0; border-radius: 10px; outline: none; background: #fff; color: #475569; font-weight: 600; cursor: pointer;">
                 <option value="all">Filter by Role: All </option>
@@ -173,6 +177,13 @@
                     </td>
                     <td>
                         <span class="badge {{ $badgeClass }}">{{ $badgeText }}</span>
+                        @if($reg->manual_override_alert)
+                            <div style="margin-top: 5px;">
+                                <span class="badge" style="background: #fffbeb; color: #b45309; border: 1px solid #f59e0b;">
+                                    <i class="ph ph-warning-circle"></i> Manual Override (No Tag)
+                                </span>
+                            </div>
+                        @endif
                         @if($isPaid)
                             <span class="badge" style="background: #10b981; color: white; border: none; margin-left: 5px;">
                                 <i class="ph ph-check-square"></i> PAID
@@ -510,7 +521,7 @@
         const searchInput = document.getElementById("searchInput");
         const roleFilter = document.getElementById("roleFilter");
         const rows = document.querySelectorAll(".user-row");
-        const toast = (msg, icon = 'success') => Swal.fire({ toast: true, position: 'top-end', showConfirmButton: false, timer: 3000, icon, title: msg });
+        const toast = (msg, icon = 'success') => Swal.fire({ toast: true, position: 'top-end', showConfirmButton: false, timer: 3000, icon, title: msg, customClass: { container: 'swal-on-top' } });
 
         const addVehicleModal = document.getElementById('addVehicleModal');
         const verifyModal = document.getElementById('verifyModal');
@@ -811,36 +822,47 @@
             });
 
             if (result.isConfirmed) {
-                const btn = document.getElementById('confirmVerify');
-                btn.disabled = true;
-                btn.innerHTML = '<i class="ph ph-circle-notch animate-spin"></i> Processing...';
-                
-                // Full Screen Processing Overlay
+                // Show loading state
                 Swal.fire({
-                    title: 'Processing Enrollment',
-                    text: 'Please wait while we finalize the profile and dispatch notice...',
+                    title: 'Processing...',
+                    text: 'Updating account status and notifying user...',
                     allowOutsideClick: false,
-                    allowEscapeKey: false,
-                    customClass: { container: 'swal-on-top' },
-                    didOpen: () => { Swal.showLoading(); }
+                    didOpen: () => { Swal.showLoading(); },
+                    customClass: { container: 'swal-on-top' }
                 });
 
                 try {
-                    const res = await fetch(`/office/registration/${currentVerifyId}/verify`, { method: 'POST', headers: { 'X-CSRF-TOKEN': csrfToken } });
-                    const data = await res.json();
+                    const res = await fetch(`/office/registration/${currentVerifyId}/verify`, { 
+                        method: 'POST', 
+                        headers: { 'X-CSRF-TOKEN': csrfToken } 
+                    });
+                    
+                    // Hide the review modal immediately
+                    verifyModal.style.display = 'none';
 
-                    if (res.ok && data.success) { 
-                        Swal.fire({ icon: 'success', title: 'Verified!', text: data.message, timer: 2000, showConfirmButton: false, customClass: { container: 'swal-on-top' } });
-                        setTimeout(() => location.reload(), 2000); 
+                    if (res.ok) { 
+                        await Swal.fire({
+                            title: 'Account Verified!',
+                            text: 'The registration has been successfully approved.',
+                            icon: 'success',
+                            customClass: { container: 'swal-on-top' }
+                        });
+                        location.reload(); 
                     } else { 
-                        Swal.fire({ icon: 'error', title: 'Action Failed', text: data.message || 'Error occurred.', customClass: { container: 'swal-on-top' } });
-                        btn.disabled = false; 
-                        btn.innerHTML = '<i class="ph ph-check-circle"></i> Verify & Finalize Enrollment'; 
+                        Swal.fire({
+                            title: 'Verification Failed',
+                            text: 'There was an error communicating with the server.',
+                            icon: 'error',
+                            customClass: { container: 'swal-on-top' }
+                        });
                     }
                 } catch (e) {
-                    Swal.fire({ icon: 'error', title: 'Network Error', text: 'Cloud not connect to the server.', customClass: { container: 'swal-on-top' } });
-                    btn.disabled = false;
-                    btn.innerHTML = '<i class="ph ph-check-circle"></i> Verify & Finalize Enrollment';
+                    Swal.fire({
+                        title: 'Error',
+                        text: 'A network error occurred. Please try again.',
+                        icon: 'error',
+                        customClass: { container: 'swal-on-top' }
+                    });
                 }
             }
         });
@@ -860,18 +882,13 @@
         document.getElementById('submitRejectAction').onclick = async () => {
             const reason = document.getElementById('rejectionReasonText').value.trim();
             if(!reason) return toast('Reason required.', 'error');
-            
-            const btn = document.getElementById('submitRejectAction');
-            btn.disabled = true;
-            btn.innerHTML = '<i class="ph ph-circle-notch animate-spin"></i> Dispatched...';
 
             Swal.fire({
-                title: 'Rejecting Submission',
-                text: 'Notifying the applicant of the decision...',
+                title: 'Processing Rejection...',
+                text: 'Dispatching notification email...',
                 allowOutsideClick: false,
-                allowEscapeKey: false,
-                customClass: { container: 'swal-on-top' },
-                didOpen: () => { Swal.showLoading(); }
+                didOpen: () => { Swal.showLoading(); },
+                customClass: { container: 'swal-on-top' }
             });
 
             try {
@@ -880,20 +897,33 @@
                     headers: { 'X-CSRF-TOKEN': csrfToken, 'Content-Type': 'application/json' },
                     body: JSON.stringify({ reason })
                 });
-                const data = await res.json();
 
-                if (res.ok && data.success) { 
-                    Swal.fire({ icon: 'info', title: 'Submission Rejected', text: data.message, timer: 2000, showConfirmButton: false, customClass: { container: 'swal-on-top' } });
-                    setTimeout(() => location.reload(), 2000); 
+                // Hide the review modal
+                verifyModal.style.display = 'none';
+
+                if (res.ok) { 
+                    await Swal.fire({
+                        title: 'Submission Rejected',
+                        text: 'The rejection notice has been sent to the applicant.',
+                        icon: 'info',
+                        customClass: { container: 'swal-on-top' }
+                    });
+                    location.reload(); 
                 } else {
-                    Swal.fire({ icon: 'error', title: 'Error', text: data.message || 'Error occurred.', customClass: { container: 'swal-on-top' } });
-                    btn.disabled = false;
-                    btn.innerHTML = '<i class="ph ph-paper-plane-tilt"></i> Dispatch Rejection Email';
+                    Swal.fire({
+                        title: 'Error',
+                        text: 'Failed to process rejection.',
+                        icon: 'error',
+                        customClass: { container: 'swal-on-top' }
+                    });
                 }
             } catch (e) {
-                Swal.fire({ icon: 'error', title: 'Network Error', text: 'Cloud not connect to the server.' });
-                btn.disabled = false;
-                btn.innerHTML = '<i class="ph ph-paper-plane-tilt"></i> Dispatch Rejection Email';
+                Swal.fire({
+                    title: 'Error',
+                    text: 'A network error occurred.',
+                    icon: 'error',
+                    customClass: { container: 'swal-on-top' }
+                });
             }
         };
 
@@ -920,13 +950,18 @@
                         });
                         const data = await res.json();
                         if (data.success) {
-                            toast(data.message);
-                            setTimeout(() => location.reload(), 1200);
+                            await Swal.fire({
+                                title: 'Purged!',
+                                text: data.message,
+                                icon: 'success',
+                                customClass: { container: 'swal-on-top' }
+                            });
+                            location.reload();
                         } else {
-                            toast('Error deleting account.', 'error');
+                            Swal.fire({ title: 'Error', text: 'Error deleting account.', icon: 'error', customClass: { container: 'swal-on-top' } });
                         }
                     } catch (e) {
-                        toast('Server error.', 'error');
+                        Swal.fire({ title: 'Error', text: 'Server error.', icon: 'error', customClass: { container: 'swal-on-top' } });
                     }
                 }
             });

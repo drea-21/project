@@ -7,7 +7,7 @@ use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
 
-class NewOnlineRegistration extends Notification
+class NewOnlineRegistration extends Notification implements ShouldQueue
 {
     use Queueable;
 

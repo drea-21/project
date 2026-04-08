@@ -20,8 +20,8 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         //
-        if (app()->environment('production')) {
-            \URL::forceScheme('https');
-        }
+        if (config('app.env') !== 'local' || isset($_SERVER['HTTP_X_FORWARDED_PROTO'])) {
+        \URL::forceScheme('https');
+    }
     }
 }

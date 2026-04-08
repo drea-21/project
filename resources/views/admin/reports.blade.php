@@ -1,7 +1,7 @@
 @extends('layouts.app')
 
 @section('title', 'Reports & System Logs')
-@section('subtitle', 'Track gate traffic, monitor staff actions, and generate audit trails.')
+@section('subtitle', 'Track gate traffic, monitor personnel actions, and generate audit trails.')
 
 @section('content')
 
@@ -73,10 +73,7 @@
                             <option value="exit" {{ request('status') == 'exit' ? 'selected' : '' }}>EXIT ONLY</option>
                         </select>
                     </div>
-                    <div class="filter-group flex-grow">
-                        <label>Owner / Plate Search</label>
-                        <input type="text" name="search" value="{{ request('search') }}" placeholder="Search by name or plate..." class="filter-input">
-                    </div>
+
                     <div class="filter-actions">
                         <button type="submit" class="btn btn-primary" style="height: 42px;">
                             <i class="ph ph-funnel"></i> Apply Filters
@@ -143,7 +140,7 @@
         <div id="audit-tab" class="tab-content no-print">
             <div class="table-container">
                 <div class="section-header">
-                    <h3>Admin & Staff Actions</h3>
+                    <h3>Admin & Non-Teaching Actions</h3>
                     <p class="sub-text">Historical record of management actions.</p>
                 </div>
                 <div class="table-wrapper">
@@ -151,7 +148,7 @@
                         <thead>
                             <tr>
                                 <th>Timestamp</th>
-                                <th>Staff Member</th>
+                                <th>Personnel Member</th>
                                 <th>Action Type</th>
                                 <th>Description</th>
                             </tr>

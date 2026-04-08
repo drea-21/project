@@ -18,13 +18,7 @@
 </div>
 
 <div class="filters-container shadow-sm" style="background: white; padding: 1.25rem; border-radius: 12px; margin-bottom: 1.5rem; display: flex; flex-wrap: wrap; gap: 1rem; align-items: flex-end;">
-    <div style="flex: 1; min-width: 250px;">
-        <label style="display:block; font-size:0.7rem; font-weight:800; color:#741b1b; text-transform:uppercase; margin-bottom:5px;">Search Owner</label>
-        <div style="position:relative;">
-            <i class="ph ph-magnifying-glass" style="position:absolute; left:12px; top:50%; translate: 0 -50%; color:#94a3b8;"></i>
-            <input type="text" id="search-input" placeholder="Search name or plate..." style="width:100%; padding: 10px 10px 10px 40px; border-radius:8px; border:1px solid #e2e8f0; font-size:0.9rem;">
-        </div>
-    </div>
+
 
     <div style="width: 200px;">
         <label style="display:block; font-size:0.7rem; font-weight:800; color:#741b1b; text-transform:uppercase; margin-bottom:5px;">Filter by Program</label>
@@ -51,7 +45,7 @@
             <option value="">All Roles</option>
             <option value="student">Student Enrollee</option>
             <option value="faculty">Academic Personnel (Teaching)</option>
-            <option value="staff">Non-Teaching Staff / Vendor</option>
+            <option value="staff">Non-Teaching Personnel</option>
         </select>
     </div>
 

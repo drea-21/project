@@ -9,11 +9,16 @@ import sys
 import requests
 import os
 from datetime import datetime
+import logging
+
+# Suppress "EOFError: connection closed while reading HTTP request line"
+# triggered by PHP's fsockopen health checks.
+logging.getLogger('websockets.server').setLevel(logging.CRITICAL)
 
 # ──────────────────────────────────────────────
 # CONFIGURATION
 # ──────────────────────────────────────────────
-SERIAL_PORT      = os.getenv('SERIAL_PORT', '/dev/ttyUSB0' if os.name != 'nt' else 'COM5')
+SERIAL_PORT      = os.getenv('SERIAL_PORT', '/dev/ttyUSB0' if os.name != 'nt' else 'COM3')
 BAUD_RATE        = int(os.getenv('BAUD_RATE', 9600))
 WS_HOST          = '0.0.0.0'
 WS_PORT          = int(os.getenv('WS_PORT', 8080))

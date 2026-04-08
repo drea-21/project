@@ -96,6 +96,7 @@ class LandingController extends Controller
             $rules['employee_id_file'] = 'required|image|max:5120';
         } elseif ($request->role === 'staff') {
             $rules['business_stall_name'] = 'required|string|max:255';
+            $rules['vendor_address'] = 'required|string|max:255';
             $rules['access_classification_staff'] = 'required|string';
             $rules['employee_id_file'] = 'required|image|max:5120';
         }
@@ -149,11 +150,12 @@ class LandingController extends Controller
         } elseif ($request->role === 'faculty') {
             $data['university_id'] = $request->faculty_id;
             $data['college_dept'] = $request->college_dept_faculty;
-            $data['office'] = $request->address;
+            $data['office'] = $request->college_dept_faculty; // Ensure Office is set for personnel reports
             $data['sticker_classification'] = [$request->access_classification_faculty];
         } elseif ($request->role === 'staff') {
             $data['university_id'] = 'N/A';
             $data['business_stall_name'] = $request->business_stall_name;
+            $data['vendor_address'] = $request->vendor_address;
             $data['sticker_classification'] = [$request->access_classification_staff];
         }
 

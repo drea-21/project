@@ -312,7 +312,7 @@
                 @auth
                     <a href="{{ url('/dashboard') }}" class="btn-nav-login">Dashboard</a>
                 @else
-                    <a href="{{ route('login') }}" class="btn-nav-login">Staff Login</a>
+                    <a href="{{ route('login') }}" class="btn-nav-login">Login Portal</a>
                 @endauth
             </div>
         </div>
@@ -412,7 +412,7 @@
                 <div class="card">
                     <h3 style="color: var(--primary); margin-bottom: 1.5rem; border-bottom: 2px solid var(--secondary); padding-bottom: 0.5rem;">1. Coverage</h3>
                     <ul class="policy-list">
-                        <li><i class="fas fa-check-circle"></i> <span>Open to: Students, Teaching Staff, Non-Teaching Personnel, and Authorized EVSU Officials.</span></li>
+                        <li><i class="fas fa-check-circle"></i> <span>Open to: Students, Teaching Personnel, Non-Teaching Personnel, and Authorized EVSU Officials.</span></li>
                         <li><i class="fas fa-check-circle"></i> <span>Only officially registered vehicles are allowed campus entry.</span></li>
                     </ul>
 
@@ -431,7 +431,7 @@
                     <h3 style="color: var(--primary); margin-bottom: 1.5rem; border-bottom: 2px solid var(--secondary); padding-bottom: 0.5rem; margin-top: 2rem;">4. Online Registration Requirements</h3>
                     <ul class="policy-list">
                         <li><i class="fas fa-file-upload"></i> <span>Certificate of Registration (CR) and Official Receipt (OR).</span></li>
-                        <li><i class="fas fa-file-upload"></i> <span>COM/Student ID (Students) or Employee ID (Staff).</span></li>
+                        <li><i class="fas fa-file-upload"></i> <span>COM/Student ID (Students) or Employee ID (Non-Teaching).</span></li>
                         <li><i class="fas fa-file-upload"></i> <span>Valid Driver's License.</span></li>
                     </ul>
 
@@ -446,7 +446,7 @@
                     <h3 style="color: var(--primary); margin-bottom: 1.5rem; border-bottom: 2px solid var(--secondary); padding-bottom: 0.5rem;">6. Security Inspection</h3>
                     <ul class="policy-list">
                         <li><i class="fas fa-shield-alt"></i> <span>Users must comply with security inspection procedures.</span></li>
-                        <li><i class="fas fa-user-shield"></i> <span>Automation does not remove security staff authority.</span></li>
+                        <li><i class="fas fa-user-shield"></i> <span>Automation does not remove security personnel authority.</span></li>
                     </ul>
 
                     <h3 style="color: var(--primary); margin-bottom: 1.5rem; border-bottom: 2px solid var(--secondary); padding-bottom: 0.5rem; margin-top: 2rem;">7. Parking & Traffic Regulations</h3>

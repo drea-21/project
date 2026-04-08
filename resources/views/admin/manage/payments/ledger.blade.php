@@ -15,7 +15,7 @@
             <h2 class="document-title" style="margin-bottom: 0.5rem;">RFID ISSUANCE FINANCIAL LEDGER</h2>
             <p class="document-meta">
                 Generated on: <strong>{{ \Carbon\Carbon::now()->format('F d, Y g:i A') }}</strong> |
-                Staff in Charge: <strong>{{ Auth::user()->first_name }} {{ Auth::user()->last_name }}</strong>
+                Personnel in Charge: <strong>{{ Auth::user()->first_name }} {{ Auth::user()->last_name }}</strong>
             </p>
         </div>
         
@@ -146,7 +146,7 @@
                         <td style="padding: 12px 0; width: 30px; font-weight: 900; color: #94a3b8;">#{{ $index+1 }}</td>
                         <td style="padding: 12px 0;">
                             <div style="font-weight: 800; font-size: 0.85rem; color: #1e293b;">{{ $payor->full_name }}</div>
-                            <div style="font-size: 0.65rem; color: #94a3b8; font-weight: 700;">{{ strtoupper($payor->role) }}</div>
+                            <div style="font-size: 0.65rem; color: #94a3b8; font-weight: 700;">{{ $payor->role === 'staff' ? 'NON-TEACHING' : strtoupper($payor->role) }}</div>
                         </td>
                         <td style="padding: 12px 0; text-align: right;">
                             <span class="badge-count" style="background: #f0fdf4; color: #166534; padding: 2px 8px; border-radius: 6px; font-size: 0.7rem; font-weight: 900;">

@@ -133,7 +133,7 @@
                 <h2 class="section-title">
                     <i class="ph ph-shield-check"></i> Physical Verification Checklist
                 </h2>
-                <p style="font-size: 0.8rem; color: #64748b; margin-top: -10px; margin-bottom: 20px;">Staff must manually verify these documents. Scans are not stored to comply with Data Privacy regulations.</p>
+                <p style="font-size: 0.8rem; color: #64748b; margin-top: -10px; margin-bottom: 20px;">Personnel must manually verify these documents. Scans are not stored to comply with Data Privacy regulations.</p>
 
                 <div class="verification-grid">
                     <label class="v-card">
@@ -579,9 +579,17 @@
             if(!bridgeSocket) statusText.innerText = "Connect to scanner sequence.";
         }
 
-        scanBtn.onclick = () => {
+        scanBtn.onclick = async () => {
             if(bridgeSocket) { bridgeSocket.close(); bridgeSocket = null; document.getElementById('scanBtnText').innerText = "Connect Scanner"; statusText.innerText = "Connection closed."; return; }
             
+            // Auto-launch bridge if not running
+            try {
+                statusText.innerText = "Starting hardware bridge...";
+                await fetch('{{ route('bridge.start') }}');
+            } catch (e) {
+                console.error("Bridge start failed:", e);
+            }
+
             bridgeSocket = new WebSocket('ws://localhost:8080'); // Common port for bridge_service.py
             document.getElementById('scanBtnText').innerText = "Listening...";
             statusText.innerText = "Double scan sequence active. Please scan the tag.";

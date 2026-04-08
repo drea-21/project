@@ -39,11 +39,7 @@
 
         <!-- Search & Filter Bar -->
         <form action="{{ route('admin.rfid') }}" method="GET" style="display: flex; gap: 15px; background: #f8fafc; padding: 1rem; border-radius: 12px; border: 1px solid #e2e8f0;">
-            <div style="flex-grow: 1; position: relative;">
-                <i class="ph ph-magnifying-glass" style="position: absolute; left: 1rem; top: 50%; transform: translateY(-50%); color: #94a3b8;"></i>
-                <input type="text" name="search" value="{{ request('search') }}" placeholder="Search by Owner, Plate, or RFID Tag ID..." 
-                    style="width: 100%; padding: 0.7rem 1rem 0.7rem 2.8rem; border: 1px solid #e2e8f0; border-radius: 8px; outline: none;">
-            </div>
+
             <select name="status" style="padding: 0.7rem 1rem; border: 1px solid #e2e8f0; border-radius: 8px; background: white; outline: none;">
                 <option value="all">All Status</option>
                 <option value="approved" {{ request('status') == 'approved' ? 'selected' : '' }}>Active</option>

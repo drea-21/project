@@ -65,6 +65,21 @@
             <div style="width: {{ $occPercent }}%; height: 100%; background: #2563eb; border-radius: 99px; transition: width 0.5s ease;"></div>
         </div>
     </div>
+
+    <!-- MANUAL OVERRIDE ALERTS -->
+    <div class="stat-card" style="{{ ($manualOverrides ?? 0) > 0 ? 'border: 1px solid #f59e0b; background: #fffdfa;' : '' }}">
+        <div class="stat-label">Manual Override Alerts</div>
+        <div style="font-size: 2rem; font-weight: 700; margin-top: 0.5rem; color: {{ ($manualOverrides ?? 0) > 0 ? '#b45309' : 'inherit' }};">{{ $manualOverrides ?? 0 }}</div>
+        <i class="ph ph-warning-circle stat-icon" style="{{ ($manualOverrides ?? 0) > 0 ? 'color: #f59e0b;' : '' }}"></i>
+        <p style="font-size: 0.75rem; color: var(--text-muted); margin-top: 1rem;">
+            Users who entered via manual override
+        </p>
+        @if(($manualOverrides ?? 0) > 0)
+        <a href="{{ route('office.users') }}?filter=override" style="display: block; margin-top: 0.5rem; font-size: 0.75rem; color: #b45309; font-weight: 700; text-decoration: none;">
+            View Issues <i class="ph ph-arrow-right"></i>
+        </a>
+        @endif
+    </div>
 </div>
 
 <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem;">

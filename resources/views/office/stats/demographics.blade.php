@@ -22,7 +22,7 @@
         <div class="stats-card pie-card">
             <div class="card-title">
                 <h3><i class="ph ph-users-three" style="color: #741b1b;"></i> User Role Distribution</h3>
-                <p>Overall percentage breakdown of Students, Faculty, and Staff.</p>
+                <p>Overall percentage breakdown of Students, Faculty, and Non-Teaching.</p>
             </div>
             <div class="chart-box" style="min-height: 300px;">
                 <canvas id="roleDistributionChart"></canvas>
@@ -32,7 +32,7 @@
         <!-- Role Drill-down Column -->
         <div class="role-drilldown-list">
             @foreach(['student', 'faculty', 'staff'] as $r)
-                <div class="drilldown-card" onclick="toggleDrill('{{ $r }}')">
+                <div class="drilldown-card {{ $r }}" onclick="toggleDrill('{{ $r }}')">
                     <div class="d-header">
                         <div class="d-title">
                             <div class="icon-circle {{ $r }}">
@@ -40,7 +40,7 @@
                             </div>
                             @php
                                 $rolePercent = $totalOwners > 0 ? round(($stats[$r]['owners'] / $totalOwners) * 100) : 0;
-                                $roleTitle = $r === 'faculty' ? 'Faculty Analytics' : ucfirst($r) . 's Analytics';
+                                $roleTitle = $r === 'faculty' ? 'Faculty Analytics' : ($r === 'staff' ? 'Non-Teaching Analytics' : ucfirst($r) . 's Analytics');
                             @endphp
                             <div>
                                 <h4>{{ $roleTitle }} <span style="color: #741b1b;">({{ $rolePercent }}%)</span></h4>
@@ -119,12 +119,12 @@
     /* Summary Cards */
     .stats-summary-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.5rem; }
     .summary-stat-card { background: white; padding: 1.5rem 2rem; border-radius: 20px; border: 1px solid #e2e8f0; display: flex; justify-content: space-between; align-items: center; }
-    .s-info label { font-size: 0.75rem; font-weight: 800; color: #94a3b8; text-transform: uppercase; margin-bottom: 0.5rem; display: block; }
+    .s-info label { font-size: 0.75rem; font-weight: 800; color: #64748b; text-transform: uppercase; margin-bottom: 0.5rem; display: block; }
     .s-info h2 { margin: 0; font-size: 1.75rem; font-weight: 800; color: #1e293b; display: flex; align-items: center; gap: 12px; }
     .s-info h2 i { color: #741b1b; }
     .s-ratio { text-align: right; }
     .ratio-val { font-size: 1rem; font-weight: 800; color: #741b1b; }
-    .s-ratio p { margin: 0; font-size: 0.75rem; color: #94a3b8; font-weight: 700; }
+    .s-ratio p { margin: 0; font-size: 0.75rem; color: #64748b; font-weight: 700; }
 
     .occupancy-live { background: #fdf2f2; border-color: #fee2e2; }
     .occupancy-pill { padding: 4px 12px; border-radius: 99px; background: #741b1b; color: #fff; font-size: 0.65rem; font-weight: 800; display: flex; align-items: center; gap: 6px; }
@@ -148,16 +148,29 @@
     .icon-circle.faculty { background: #fef2f2; color: #ef4444; }
     .icon-circle.staff { background: #f0fdf4; color: #22c55e; }
     .d-title h4 { margin: 0; font-size: 1rem; font-weight: 800; color: #1e293b; }
-    .d-title p { margin: 0; font-size: 0.8rem; color: #94a3b8; font-weight: 600; }
+    .d-title p { margin: 0; font-size: 0.8rem; color: #475569; font-weight: 600; }
+    
+    /* Specific Contrast Improvements for Categories (3 Buttons) */
+    .drilldown-card.student .d-title h4 { color: #1d4ed8; }
+    .drilldown-card.faculty .d-title h4 { color: #b91c1c; }
+    .drilldown-card.staff .d-title h4 { color: #15803d; }
+    
+    /* Darker, high-contrast sub-texts */
+    .drilldown-card.student .d-title p { color: #1e40af; }
+    .drilldown-card.faculty .d-title p { color: #991b1b; }
+    .drilldown-card.staff .d-title p { color: #166534; }
+
+
     .v-count { font-size: 0.9rem; font-weight: 800; color: #741b1b; background: #fdf2f2; padding: 4px 12px; border-radius: 8px; }
 
     .drill-details { padding-top: 1.5rem; margin-top: 1.5rem; border-top: 1px dashed #e2e8f0; animation: slideDown 0.3s ease-out; }
     .breakdown-grid { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 1.5rem; }
     .type-pill { background: #f8fafc; border: 1px solid #e2e8f0; padding: 6px 12px; border-radius: 8px; font-size: 0.75rem; display: flex; gap: 10px; }
-    .t-label { color: #64748b; font-weight: 700; }
+    .t-label { color: #475569; font-weight: 700; }
     .t-count { color: #1e293b; font-weight: 800; }
 
-    .multi-owners-box h5, .occupancy-subset h5 { font-size: 0.7rem; font-weight: 800; color: #94a3b8; text-transform: uppercase; margin-bottom: 0.75rem; }
+    .multi-owners-box h5, .occupancy-subset h5 { font-size: 0.7rem; font-weight: 800; color: #64748b; text-transform: uppercase; margin-bottom: 0.75rem; }
+
     .m-owner { display: flex; justify-content: space-between; font-size: 0.85rem; padding: 6px 0; border-bottom: 1px solid #f8fafc; }
     .occupancy-subset p { margin: 0; font-size: 0.9rem; color: #1e293b; }
     .sub-types { font-size: 0.75rem; color: #64748b; margin-left: 8px; }
@@ -176,6 +189,29 @@
         Chart.defaults.plugins.datalabels.display = false;
 
         const pieData = @json($pieData);
+        
+        // Color mapping for consistent vehicle category identification
+        const vehicleColorMap = {
+            'motorcycle': { bg: '#06b6d4', label: 'Motorcycle' },
+            'car': { bg: '#3b82f6', label: 'Car' },
+            'sedan': { bg: '#3b82f6', label: 'Sedan' },
+            'truck': { bg: '#f59e0b', label: 'Truck' },
+            'pickup': { bg: '#f97316', label: 'Pickup' },
+            'van': { bg: '#8b5cf6', label: 'Van' },
+            'suv': { bg: '#ec4899', label: 'SUV' },
+            'default': { bg: '#94a3b8', label: 'Other' }
+        };
+
+        function getVehicleColor(label) {
+            const l = label.toLowerCase();
+            if (l.includes('motorcycle')) return vehicleColorMap.motorcycle.bg;
+            if (l.includes('car') || l.includes('sedan')) return vehicleColorMap.car.bg;
+            if (l.includes('truck')) return vehicleColorMap.truck.bg;
+            if (l.includes('pickup')) return vehicleColorMap.pickup.bg;
+            if (l.includes('van')) return vehicleColorMap.van.bg;
+            if (l.includes('suv')) return vehicleColorMap.suv.bg;
+            return vehicleColorMap.default.bg;
+        }
 
         // 1. Role Distribution Chart (New)
         const roleCtx = document.getElementById('roleDistributionChart').getContext('2d');
@@ -185,7 +221,7 @@
         new Chart(roleCtx, {
             type: 'pie',
             data: {
-                labels: roleLabels,
+                labels: roleLabels.map(l => (l === 'Staff' || l === 'staff') ? 'Non-Teaching' : l),
                 datasets: [{
                     data: roleValues,
                     backgroundColor: ['#3b82f6', '#ef4444', '#22c55e'],
@@ -201,6 +237,8 @@
                     datalabels: {
                         display: true,
                         color: '#ffffff',
+                        textShadowColor: 'rgba(0, 0, 0, 0.5)',
+                        textShadowBlur: 4,
                         font: {
                             weight: 'bold',
                             size: 16
@@ -243,7 +281,7 @@
                     labels: labels,
                     datasets: [{
                         data: values,
-                        backgroundColor: values.map((_, i) => `hsl(${roleBaseHue}, 70%, ${50 + (i * 10)}%)`),
+                        backgroundColor: labels.map(l => getVehicleColor(l)),
                         borderWidth: 0
                     }]
                 },
@@ -265,16 +303,12 @@
 
         const chartData = {
             overall: {
-                labels: pieData.outer.map(d => d.label),
+                labels: pieData.outer.map(d => (d.label === 'Staff' || d.label === 'staff') ? 'Non-Teaching' : d.label),
                 datasets: [
                     {
                         label: 'Vehicle Categories',
                         data: pieData.inner.map(d => d.value),
-                        backgroundColor: pieData.inner.map((d, i) => {
-                            if(d.label.toLowerCase().includes('student')) return `hsl(214, 80%, ${60 + (i % 3) * 5}%)`;
-                            if(d.label.toLowerCase().includes('faculty')) return `hsl(0, 70%, ${50 + (i % 3) * 5}%)`;
-                            return `hsl(142, 60%, ${45 + (i % 3) * 5}%)`;
-                        }),
+                        backgroundColor: pieData.inner.map((d) => getVehicleColor(d.label)),
                         weight: 0.5
                     },
                     {
@@ -292,12 +326,12 @@
 
         function getRoleChartData(role) {
             const breakdown = roleStats[role].breakdown;
-            const hue = role === 'student' ? 214 : (role === 'faculty' ? 0 : 142);
+            const labels = Object.keys(breakdown);
             return {
-                labels: Object.keys(breakdown).map(l => l.charAt(0).toUpperCase() + l.slice(1)),
+                labels: labels.map(l => l.charAt(0).toUpperCase() + l.slice(1)),
                 datasets: [{
                     data: Object.values(breakdown),
-                    backgroundColor: Object.values(breakdown).map((_, i) => `hsl(${hue}, 70%, ${50 + (i * 10)}%)`),
+                    backgroundColor: labels.map(l => getVehicleColor(l)),
                     borderWidth: 2,
                     borderColor: '#ffffff',
                     hoverOffset: 12
@@ -315,6 +349,8 @@
                 datalabels: {
                     display: true,
                     color: '#ffffff',
+                    textShadowColor: 'rgba(0, 0, 0, 0.5)',
+                    textShadowBlur: 4,
                     font: { weight: 'bold', size: 11 },
                     formatter: (value, context) => {
                         const total = context.dataset.data.reduce((acc, current) => acc + current, 0);
@@ -348,6 +384,8 @@
                 datalabels: {
                     display: true,
                     color: '#ffffff',
+                    textShadowColor: 'rgba(0, 0, 0, 0.5)',
+                    textShadowBlur: 4,
                     font: { weight: 'bold', size: 14 },
                     formatter: (value, context) => {
                         const total = context.dataset.data.reduce((acc, current) => acc + current, 0);

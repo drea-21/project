@@ -11,8 +11,10 @@
             <p>Tracking the validity periods of all active vehicle tags and registrations across the campus.</p>
         </div>
         <div class="header-actions">
-            <button id="btnSendAlerts" class="btn-export">
-                <i class="ph ph-envelope-simple"></i> <span id="btnText">Send Renewal Alerts</span>
+            <button id="btnSendAlerts" class="btn-export" style="position: relative; min-width: 200px; display: flex; justify-content: center; align-items: center; gap: 8px;">
+                <i class="ph ph-envelope-simple" id="btnIcon"></i> 
+                <span id="btnText">Send Renewal Alerts</span>
+                <div id="btnSpinner" style="display: none; width: 18px; height: 18px; border: 3px solid rgba(255,255,255,0.3); border-top-color: #fff; border-radius: 50%; animation: spin 0.8s linear infinite;"></div>
             </button>
         </div>
     </div>
@@ -148,7 +150,9 @@
             }).then((result) => {
                 if (result.isConfirmed) {
                     btn.disabled = true;
-                    btnText.innerText = 'Sending...';
+                    btnText.innerText = 'Dispatching Emails...';
+                    document.getElementById('btnIcon').style.display = 'none';
+                    document.getElementById('btnSpinner').style.display = 'block';
 
                     fetch("{{ route('office.stats.expiry.alerts') }}", {
                         method: 'POST',
@@ -159,8 +163,6 @@
                     })
                     .then(r => r.json())
                     .then(data => {
-                        btn.disabled = false;
-                        btnText.innerText = 'Send Renewal Alerts';
                         if(data.success) {
                             Swal.fire('Dispatched!', data.message, 'success');
                         } else {
@@ -168,13 +170,24 @@
                         }
                     })
                     .catch(err => {
+                        Swal.fire('Error', 'A system error occurred.', 'error');
+                    })
+                    .finally(() => {
                         btn.disabled = false;
                         btnText.innerText = 'Send Renewal Alerts';
-                        Swal.fire('Error', 'A system error occurred.', 'error');
+                        document.getElementById('btnIcon').style.display = 'block';
+                        document.getElementById('btnSpinner').style.display = 'none';
                     });
                 }
             });
         });
     });
 </script>
+
+<style>
+    @keyframes spin {
+        0% { transform: rotate(0deg); }
+        100% { transform: rotate(360deg); }
+    }
+</style>
 @endsection

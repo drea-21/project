@@ -194,8 +194,8 @@
         <button type="button" id="btnConnectHardware" class="btn btn-outline" style="gap: 0.5rem;">
             <i class="ph ph-plugs"></i> <span>Connect Reader</span>
         </button>
-        <button type="button" id="btnSimulateScan" class="btn btn-outline" style="gap: 0.5rem; border-style: dashed;">
-            <i class="ph ph-monitor"></i> <span>Simulate</span>
+        <button type="button" id="btnManualOverride" class="btn btn-outline" style="gap: 0.5rem; border-color: #f59e0b; color: #b45309;">
+            <i class="ph ph-keyboard"></i> <span>Manual Override</span>
         </button>
     </div>
 </div>
@@ -489,6 +489,105 @@
                 }
             });
         });
+
+        // Manual Override Logic
+        const btnManualOverride = document.getElementById('btnManualOverride');
+        btnManualOverride.addEventListener('click', function() {
+            Swal.fire({
+                title: 'Manual Override (No Tag)',
+                html: `
+                    <div style="text-align: left; padding: 1rem;">
+                        <label style="display: block; font-size: 0.85rem; font-weight: 700; color: #64748b; margin-bottom: 0.5rem;">PLATE NUMBER</label>
+                        <input id="swal-plate" class="swal2-input" placeholder="e.g. ABC 1234" style="width: 100%; margin: 0; margin-bottom: 1.5rem; text-transform: uppercase;">
+                        
+                        <label style="display: block; font-size: 0.85rem; font-weight: 700; color: #64748b; margin-bottom: 0.5rem;">DIRECTION</label>
+                        <div style="display: flex; gap: 1rem;">
+                            <label style="flex: 1; cursor: pointer;">
+                                <input type="radio" name="swal-direction" value="entry" checked style="display:none;">
+                                <div class="direction-btn entry" onclick="selectDirection(this, 'entry')" style="padding: 1rem; border: 2px solid #10b981; border-radius: 8px; text-align: center; color: #10b981; font-weight: 700; background: #ecfdf5;">
+                                    <i class="ph ph-arrow-circle-down-left" style="font-size: 1.5rem; display: block; margin-bottom: 0.25rem;"></i>
+                                    ENTRY
+                                </div>
+                            </label>
+                            <label style="flex: 1; cursor: pointer;">
+                                <input type="radio" name="swal-direction" value="exit" style="display:none;">
+                                <div class="direction-btn exit" onclick="selectDirection(this, 'exit')" style="padding: 1rem; border: 2px solid #e2e8f0; border-radius: 8px; text-align: center; color: #64748b; font-weight: 700;">
+                                    <i class="ph ph-arrow-circle-up-right" style="font-size: 1.5rem; display: block; margin-bottom: 0.25rem;"></i>
+                                    EXIT
+                                </div>
+                            </label>
+                        </div>
+                    </div>
+                    <script>
+                        window.selectDirection = function(el, val) {
+                            document.querySelectorAll('.direction-btn').forEach(btn => {
+                                btn.style.borderColor = '#e2e8f0';
+                                btn.style.background = 'transparent';
+                                btn.style.color = '#64748b';
+                            });
+                            const color = val === 'entry' ? '#10b981' : '#ef4444';
+                            const bg = val === 'entry' ? '#ecfdf5' : '#fef2f2';
+                            el.style.borderColor = color;
+                            el.style.background = bg;
+                            el.style.color = color;
+                            document.querySelector('input[name="swal-direction"][value="' + val + '"]').checked = true;
+                        }
+                    <\/script>
+                `,
+                showCancelButton: true,
+                confirmButtonText: 'Process Override',
+                confirmButtonColor: '#741b1b',
+                preConfirm: () => {
+                    const plate = document.getElementById('swal-plate').value;
+                    const type = document.querySelector('input[name="swal-direction"]:checked').value;
+                    if (!plate) {
+                        Swal.showValidationMessage('Plate number is required');
+                    }
+                    return { plate, type };
+                }
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    submitManualOverride(result.value.plate, result.value.type);
+                }
+            });
+        });
+
+        async function submitManualOverride(plate, type) {
+            try {
+                const response = await fetch("{{ route('guard.manual.override') }}", {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRF-TOKEN': '{{ csrf_token() }}'
+                    },
+                    body: JSON.stringify({ plateNumber: plate, type: type })
+                });
+
+                const result = await response.json();
+                if (result.success) {
+                    addLogRow(result.log);
+                    updateCounters(type, result.occupancy);
+
+                    Swal.fire({
+                        icon: 'success',
+                        title: 'Manual Override Success',
+                        text: `Logged as ${type.toUpperCase()} for ${result.log.vehicle_registration.full_name}`,
+                        timer: 3000,
+                        timerProgressBar: true
+                    });
+
+                    announce(`${result.log.vehicle_registration.full_name}, Manual Override ${type}.`);
+                } else {
+                    Swal.fire({
+                        icon: 'error',
+                        title: 'Override Failed',
+                        text: result.message
+                    });
+                }
+            } catch (e) {
+                console.error('Override Error', e);
+            }
+        }
 
         let lastProcessedTags = {}; // Store last seen time for each tag
 

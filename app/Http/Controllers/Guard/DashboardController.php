@@ -143,7 +143,7 @@ class DashboardController extends Controller
         if ($logic === 'strict' && $request->type === 'entry') {
              $lastEntryExit = VehicleLog::where('rfid_tag_id', $request->tagId)->orderByDesc('timestamp')->first();
              if ($lastEntryExit && $lastEntryExit->type === 'entry') {
-                  return response()->json(['success' => false, 'message' => 'BLOCK: Vehicle is already INSIDE (Strict Logic)'], 400);
+                   return response()->json(['success' => false, 'message' => 'BLOCK: Vehicle is already INSIDE (Strict Logic)'], 400);
              }
         }
 
@@ -191,6 +191,52 @@ class DashboardController extends Controller
         return response()->json([
             'success' => true,
             'message' => 'Vehicle logged as ' . $request->type,
+            'log' => $log->load('vehicleRegistration', 'vehicle'),
+            'occupancy' => VehicleLog::dailyOccupancy()
+        ]);
+    }
+
+    public function manualOverride(Request $request)
+    {
+        $request->validate([
+            'plateNumber' => 'required|string',
+            'type' => 'required|in:entry,exit'
+        ]);
+
+        if (\Illuminate\Support\Facades\Cache::get('system_lockdown', false)) {
+            return response()->json([
+                'success' => false,
+                'message' => 'OVERRIDE BLOCKED: Emergency System Lockdown as of ' . now()->format('h:i A'),
+            ], 403);
+        }
+
+        $registration = VehicleRegistration::where('plate_number', $request->plateNumber)->first();
+
+        if (!$registration) {
+            return response()->json([
+                'success' => false,
+                'message' => 'UNABLE TO OVERRIDE: Plate Number not found in registered accounts.'
+            ], 404);
+        }
+
+        // Tag the registration for office alert
+        $registration->update(['manual_override_alert' => true]);
+
+        // Process the log
+        $log = VehicleLog::create([
+            'vehicle_registration_id' => $registration->id,
+            'vehicle_id' => $registration->vehicles->first()?->id,
+            'rfid_tag_id' => 'MANUAL_OVERRIDE',
+            'is_manual_override' => true,
+            'type' => $request->type,
+            'timestamp' => now()
+        ]);
+
+        $this->recordActivity('MANUAL_OVERRIDE', "Manual Override triggered for {$registration->full_name} ({$request->plateNumber}) - Direction: {$request->type}");
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Manual Override Processed!',
             'log' => $log->load('vehicleRegistration', 'vehicle'),
             'occupancy' => VehicleLog::dailyOccupancy()
         ]);

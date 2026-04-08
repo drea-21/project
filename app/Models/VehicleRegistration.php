@@ -41,6 +41,7 @@ class VehicleRegistration extends Model
         'validity_to',
         'rfid_tag_id',
         'status',
+        'manual_override_alert',
         'office_user_id',
         'cr_path',
         'or_path',
@@ -56,6 +57,7 @@ class VehicleRegistration extends Model
         'requirements' => 'array',
         'validity_from' => 'date',
         'validity_to' => 'date',
+        'manual_override_alert' => 'boolean',
     ];
 
     /**

@@ -426,9 +426,9 @@
                             <label>Designation <span style="color:red">*</span></label>
                             <select name="role" id="role-selector" required>
                                 <option value="" disabled selected>Select your institutional role...</option>
-                                <option value="student">Student Enrollee</option>
-                                <option value="faculty">Academic Personnel (Teaching)</option>
-                                <option value="staff">Non-Teaching Staff / Vendor</option>
+                                <option value="student">Student</option>
+                                <option value="faculty">Personnel</option>
+                                <option value="staff">Vendor</option>
                             </select>
                         </div>
 
@@ -582,7 +582,9 @@
                         NEXT <i class="ph ph-arrow-right"></i>
                     </button>
                     <button type="submit" class="btn btn-next" id="btn-submit" style="display:none" disabled>
-                        EXECUTE FINAL REGISTRATION <i class="ph-bold ph-paper-plane-tilt"></i>
+                        <span id="submit-text">EXECUTE FINAL REGISTRATION</span>
+                        <i class="ph-bold ph-paper-plane-tilt" id="submit-icon"></i>
+                        <div id="submit-loader" style="display:none; width:20px; height:20px; border:3px solid rgba(255,255,255,0.3); border-top-color:#fff; border-radius:50%; animation:spin 1s linear infinite;"></div>
                     </button>
                 </div>
             </div>
@@ -598,6 +600,19 @@
         document.addEventListener('DOMContentLoaded', function() {
             let currentSlide = 1;
             const totalSlides = 4;
+
+            const keyOffices = [
+                "Office of the Campus Director",
+                "Registrar Office",
+                "Administrative and Finance Services",
+                "Human Resource Management Office (HRMO)",
+                "Guidance Office",
+                "Student Affairs and Services Office (SASO)",
+                "Alumni Relations & Affairs Office",
+                "Budget Office",
+                "Maintenance and Engineering Services Office"
+            ];
+
             
             const btnNext = document.getElementById('btn-next');
             const btnBack = document.getElementById('btn-back');
@@ -665,6 +680,28 @@
             privacyConsent.onchange = () => {
                 btnSubmit.disabled = !privacyConsent.checked;
                 btnSubmit.style.opacity = !privacyConsent.checked ? '0.5' : '1';
+            };
+
+            document.getElementById('main-form').onsubmit = function() {
+                const submitText = document.getElementById('submit-text');
+                const submitIcon = document.getElementById('submit-icon');
+                const submitLoader = document.getElementById('submit-loader');
+                
+                btnSubmit.disabled = true;
+                btnSubmit.style.opacity = '0.7';
+                submitText.innerText = 'PROCESSING APPLICATION...';
+                submitIcon.style.display = 'none';
+                submitLoader.style.display = 'block';
+                
+                // Show a "Please wait" toast
+                Swal.fire({
+                    title: 'Submitting Registration',
+                    text: 'We are processing your application and documents. Please do not close this window.',
+                    allowOutsideClick: false,
+                    didOpen: () => {
+                        Swal.showLoading()
+                    }
+                });
             };
 
             function validateSlide(n) {
@@ -861,14 +898,19 @@
                 } else if (role === 'faculty') {
                    html = `
                         <div class="input-grid">
-                             <div class="form-group"><label>Faculty ID Number</label><input type="text" name="faculty_id" placeholder="F-XXXXX" required></div>
+                             <div class="form-group"><label>Personnel ID Number</label><input type="text" name="faculty_id" placeholder="P-XXXXX" required></div>
                              <div class="form-group">
-                                <label>Academic Department</label>
+                                <label>Department / Key Office</label>
                                 <select name="college_dept_faculty" required>
-                                    <option value="" disabled selected>Select Department...</option>
-                                    @foreach($colleges as $c)
-                                        <option value="{{ $c->name }}">{{ $c->name }}</option>
-                                    @endforeach
+                                    <option value="" disabled selected>Select Department or Office...</option>
+                                    <optgroup label="Academic Departments">
+                                        @foreach($colleges as $c)
+                                            <option value="{{ $c->name }}">{{ $c->name }}</option>
+                                        @endforeach
+                                    </optgroup>
+                                    <optgroup label="University Offices">
+                                        ${keyOffices.map(o => `<option value="${o}">${o}</option>`).join('')}
+                                    </optgroup>
                                 </select>
                              </div>
                         </div>
@@ -876,7 +918,7 @@
                         <input type="hidden" name="access_classification_faculty" value="faculty">`;
                    uploads = `
                         <div class="form-group full-width">
-                            <label>Faculty Identity Card</label>
+                            <label>Employee Identity Card</label>
                             <div class="upload-card" data-field="employee_id_file">
                                 <i class="ph ph-briefcase"></i><p>Select ID Image</p>
                                 <input type="file" name="employee_id_file" accept="image/*" required class="doc-upload">

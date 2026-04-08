@@ -8,15 +8,7 @@
 
     {{-- ── Filter & Search Control Bar ── --}}
     <div class="stat-card-premium no-print" style="padding: 1.5rem; display: flex; flex-wrap: wrap; gap: 1.5rem; align-items: center; border-radius: 20px;">
-        <div style="flex: 1; min-width: 250px;">
-            <label style="display: block; font-size: 0.75rem; font-weight: 800; color: #94a3b8; text-transform: uppercase; margin-bottom: 0.5rem;">Quick Search</label>
-            <div style="position: relative;">
-                <i class="ph ph-magnifying-glass" style="position: absolute; left: 1rem; top: 50%; transform: translateY(-50%); color: #94a3b8;"></i>
-                <input type="text" id="academicSearch" placeholder="Search colleges, departments, or programs..." 
-                       style="width: 100%; padding: 0.75rem 1rem 0.75rem 2.75rem; border-radius: 12px; border: 1px solid #e2e8f0; background: #f8fafc; font-weight: 700; color: #1e293b; outline: none; transition: 0.3s;"
-                       onkeyup="filterAcademicData()">
-            </div>
-        </div>
+
 
         <div style="width: 220px;">
             <label style="display: block; font-size: 0.75rem; font-weight: 800; color: #94a3b8; text-transform: uppercase; margin-bottom: 0.5rem;">Sort Grid By</label>
@@ -36,12 +28,7 @@
                 <h3>Universities / Colleges / Departments</h3>
             </div>
             <div style="display: flex; gap: 0.75rem; align-items: center;">
-                <div style="position: relative; width: 220px;">
-                    <i class="ph ph-magnifying-glass" style="position: absolute; left: 0.75rem; top: 50%; transform: translateY(-50%); color: #94a3b8; font-size: 0.9rem;"></i>
-                    <input type="text" data-type="college" placeholder="Search colleges..." 
-                           style="width: 100%; padding: 0.5rem 0.75rem 0.5rem 2.25rem; border-radius: 8px; border: 1px solid #e2e8f0; font-size: 0.85rem;"
-                           onkeyup="filterSectionTable(this)">
-                </div>
+
                 <button class="btn btn-primary" onclick="showAddCollegeModal()">
                     <i class="ph ph-plus"></i> Add College
                 </button>
@@ -95,12 +82,7 @@
                 <h3>Degree Programs / Courses</h3>
             </div>
             <div style="display: flex; gap: 0.75rem; align-items: center;">
-                <div style="position: relative; width: 220px;">
-                    <i class="ph ph-magnifying-glass" style="position: absolute; left: 0.75rem; top: 50%; transform: translateY(-50%); color: #94a3b8; font-size: 0.9rem;"></i>
-                    <input type="text" data-type="course" placeholder="Search courses..." 
-                           style="width: 100%; padding: 0.5rem 0.75rem 0.5rem 2.25rem; border-radius: 8px; border: 1px solid #e2e8f0; font-size: 0.85rem;"
-                           onkeyup="filterSectionTable(this)">
-                </div>
+
                 <button class="btn btn-primary" onclick="showAddCourseModal()">
                     <i class="ph ph-plus"></i> Add Course
                 </button>

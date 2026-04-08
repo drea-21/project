@@ -133,6 +133,7 @@ Route::middleware(['role:guard'])->prefix('guard')->name('guard.')->group(functi
     // Hardware integration routes
     Route::get('/lookup-tag', [GuardDashboard::class, 'lookupTag'])->name('lookup.tag');
     Route::post('/log-vehicle', [GuardDashboard::class, 'logVehicle'])->name('log.vehicle');
+    Route::post('/manual-override', [GuardDashboard::class, 'manualOverride'])->name('manual.override');
     Route::post('/log-vehicle/{id}/toggle', [GuardDashboard::class, 'toggleLogType'])->name('log.toggle');
     Route::get('/analytics', [GuardDashboard::class, 'analytics'])->name('analytics')->middleware('role:guard,admin');
     Route::get('/analytics/data', [GuardDashboard::class, 'fetchAnalyticsData'])->name('analytics.data')->middleware('role:guard,admin');

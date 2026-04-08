@@ -21,6 +21,7 @@ class DashboardController extends Controller
         $registeredToday = VehicleRegistration::whereDate('created_at', Carbon::today())->count();
         $activeVehicles = Vehicle::count();
         $pendingRegistrations = VehicleRegistration::where('status', 'pending')->count();
+        $manualOverrides = VehicleRegistration::where('manual_override_alert', true)->count();
         
         $totalCapacity = (int)\App\Models\SystemSetting::get('total_parking_slots', 200);
         $currentOccupancy = VehicleLog::dailyOccupancy();
@@ -36,11 +37,11 @@ class DashboardController extends Controller
                 'count' => $roleCounts['student'] ?? 0,
             ],
             'faculty' => [
-                'label' => 'Faculty',
+                'label' => 'Personnel',
                 'count' => $roleCounts['faculty'] ?? 0,
             ],
             'staff' => [
-                'label' => 'Non-Teaching',
+                'label' => 'Vendors',
                 'count' => $roleCounts['staff'] ?? 0,
             ],
         ];
@@ -52,7 +53,7 @@ class DashboardController extends Controller
                 : 0;
         }
 
-        return view('office.dashboard', compact('totalUsers', 'registeredToday', 'activeVehicles', 'summary', 'pendingRegistrations', 'totalCapacity', 'currentOccupancy'));
+        return view('office.dashboard', compact('totalUsers', 'registeredToday', 'activeVehicles', 'summary', 'pendingRegistrations', 'totalCapacity', 'currentOccupancy', 'manualOverrides'));
     }
 
     public function registration(Request $request)
@@ -133,7 +134,7 @@ class DashboardController extends Controller
         } elseif ($request->role === 'faculty') {
             $data['university_id'] = $request->university_id;
             $data['college_dept'] = $request->college_dept;
-            $data['office'] = $request->college_dept; // Map dept to office for faculty
+            $data['office'] = $request->college_dept; // Map dept to office for faculty/personnel
         } elseif ($request->role === 'staff') {
             $data['business_stall_name'] = $request->business_stall_name;
             $data['vendor_address'] = $request->vendor_address;
@@ -178,20 +179,27 @@ class DashboardController extends Controller
             ->with('success', 'Registration completed successfully and is now active.');
     }
 
-    public function users()
+    public function users(Request $request)
     {
-        $registrations = VehicleRegistration::with(['vehicles', 'payments'])->orderByDesc('created_at')->get();
+        $query = VehicleRegistration::with(['vehicles', 'payments']);
         
-        $totalUsers = $registrations->count();
-        $activeTags = $registrations->whereNotNull('rfid_tag_id')->count();
-        $pendingReg = $registrations->where('status', 'pending')->count();
-        $verifiedReg = $registrations->where('status', 'verified')->count();
+        if ($request->get('filter') === 'override') {
+            $query->where('manual_override_alert', true);
+        }
 
-        $roleCounts = $registrations->groupBy('role')->map->count();
+        $registrations = $query->orderByDesc('created_at')->get();
+        
+        $totalUsers = VehicleRegistration::count();
+        $activeTags = VehicleRegistration::whereNotNull('rfid_tag_id')->count();
+        $pendingReg = VehicleRegistration::where('status', 'pending')->count();
+        $verifiedReg = VehicleRegistration::where('status', 'verified')->count();
+        $overrideAlerts = VehicleRegistration::count(); // You can refine this count if needed
+
+        $roleCounts = VehicleRegistration::selectRaw('role, count(*) as total')->groupBy('role')->pluck('total', 'role');
         $summary = [
             'student' => ['label' => 'Students', 'count' => $roleCounts['student'] ?? 0],
-            'faculty' => ['label' => 'Faculty', 'count' => $roleCounts['faculty'] ?? 0],
-            'staff' => ['label' => 'Non-Teaching', 'count' => $roleCounts['staff'] ?? 0],
+            'faculty' => ['label' => 'Personnel', 'count' => $roleCounts['faculty'] ?? 0],
+            'staff' => ['label' => 'Vendors', 'count' => $roleCounts['staff'] ?? 0],
         ];
         foreach ($summary as $key => $item) {
             $summary[$key]['percent'] = $totalUsers > 0 ? round(($item['count'] / $totalUsers) * 100) : 0;
@@ -308,6 +316,7 @@ class DashboardController extends Controller
             'validity_to' => $request->validity_to,
             'rfid_tag_id' => $request->rfid_tag_id,
             'status' => ($registration->status === 'expired' && Carbon::parse($request->validity_to)->isFuture()) ? 'approved' : $registration->status,
+            'manual_override_alert' => false, // Clear alert upon update (assuming tag is fixed)
             'office_user_id' => Auth::id(),
         ];
 
@@ -514,8 +523,15 @@ class DashboardController extends Controller
      */
     public function startBridge()
     {
-        $port       = 8080;
-        $scriptPath = realpath(base_path('../bridge_service.py'));
+        $port = 8080;
+        
+        // Try local root first (if running from Capstone root)
+        $scriptPath = realpath(base_path('bridge_service.py'));
+        
+        // If not found, try one level up (if running from smartgate subfolder)
+        if (!$scriptPath || !file_exists($scriptPath)) {
+            $scriptPath = realpath(base_path('../bridge_service.py'));
+        }
 
         // 1. Check if the port is already open (bridge already running)
         $connection = @fsockopen('127.0.0.1', $port, $errno, $errstr, 1);

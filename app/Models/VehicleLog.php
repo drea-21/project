@@ -14,11 +14,13 @@ class VehicleLog extends Model
         'vehicle_id',
         'rfid_tag_id',
         'type',
+        'is_manual_override',
         'timestamp'
     ];
 
     protected $casts = [
-        'timestamp' => 'datetime'
+        'timestamp' => 'datetime',
+        'is_manual_override' => 'boolean'
     ];
 
     public function vehicleRegistration(): BelongsTo

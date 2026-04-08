@@ -23,11 +23,11 @@
                     </label>
                     <label class="role-option">
                         <input type="radio" name="role" value="faculty">
-                        <span>Faculty</span>
+                        <span>Personnel</span>
                     </label>
                     <label class="role-option">
                         <input type="radio" name="role" value="staff">
-                        <span>Non-Teaching</span>
+                        <span>Vendor</span>
                     </label>
                 </div>
             </div>
@@ -130,7 +130,7 @@
                 <h2 class="section-title">
                     <i class="ph ph-shield-check"></i> Physical Verification Checklist
                 </h2>
-                <p style="font-size: 0.8rem; color: #64748b; margin-top: -10px; margin-bottom: 20px;">Staff must manually verify these documents. Scans are not stored to comply with Data Privacy regulations.</p>
+                <p style="font-size: 0.8rem; color: #64748b; margin-top: -10px; margin-bottom: 20px;">Personnel must manually verify these documents. Scans are not stored to comply with Data Privacy regulations.</p>
 
                 <div class="verification-grid">
                     <label class="v-card">
@@ -274,6 +274,18 @@
 @section('scripts')
 <script>
     const collegesData = @json($colleges);
+    const keyOffices = [
+        "Office of the Campus Director",
+        "Registrar Office",
+        "Administrative and Finance Services",
+        "Human Resource Management Office (HRMO)",
+        "Guidance Office",
+        "Student Affairs and Services Office (SASO)",
+        "Alumni Relations & Affairs Office",
+        "Budget Office",
+        "Maintenance and Engineering Services Office"
+    ];
+
 
     document.addEventListener('DOMContentLoaded', function() {
         const roleRadios = document.querySelectorAll('input[name="role"]');
@@ -424,7 +436,7 @@
 
                 let html = '';
                 if (role === 'student' || role === 'faculty') {
-                    const idLabel = role === 'student' ? 'Student ID Number' : 'Faculty ID Number';
+                    const idLabel = role === 'student' ? 'Student ID Number' : 'Personnel ID Number';
                     html = `<div class="form-grid">
                         <div class="form-field">
                             <label class="field-label">${idLabel.toUpperCase()}</label>
@@ -446,19 +458,24 @@
                         <div class="form-field"><label class="field-label">Year Level</label><select name="year_level" required><option value="" disabled selected>Select Year...</option><option>1st Year</option><option>2nd Year</option><option>3rd Year</option><option>4th Year</option></select></div>`;
                         roleVLabel.innerText = "COR / ENROLLMENT VERIFIED";
                         roleVIcon.className = "ph ph-certificate";
-                    } else {
+                    } else { // Personnel
                         html += `<div class="form-field md-col-2">
-                             <label class="field-label">Academic Department</label>
+                             <label class="field-label">Department / Key Office</label>
                              <select name="college_dept" required>
-                                 <option value="" disabled selected>Select Department...</option>
-                                 ${collegesData.map(c => `<option value="${c.name}">${c.name}</option>`).join('')}
+                                 <option value="" disabled selected>Select Department or Office...</option>
+                                 <optgroup label="Academic Departments">
+                                    ${collegesData.map(c => `<option value="${c.name}">${c.name}</option>`).join('')}
+                                 </optgroup>
+                                 <optgroup label="University Offices">
+                                    ${keyOffices.map(o => `<option value="${o}">${o}</option>`).join('')}
+                                 </optgroup>
                              </select>
                         </div>`;
                         roleVLabel.innerText = "EMPLOYEE ID VERIFIED";
                         roleVIcon.className = "ph ph-briefcase";
                     }
                     html += `</div>`;
-                } else {
+                } else { // Vendor
                     html = `<div class="form-grid">
                         <div class="form-field"><label class="field-label">Business / Stall Name</label><input type="text" name="business_stall_name" required></div>
                         <div class="form-field"><label class="field-label">Stall Location</label><input type="text" name="vendor_address" required></div>
@@ -550,19 +567,31 @@
         modeAuto.onclick = () => { modeAuto.classList.add('active'); modeManual.classList.remove('active'); document.getElementById('autoModeContainer').style.display='block'; document.getElementById('manualModeContainer').style.display='none'; };
         modeManual.onclick = () => { modeManual.classList.add('active'); modeAuto.classList.remove('active'); document.getElementById('manualModeContainer').style.display='block'; document.getElementById('autoModeContainer').style.display='none'; };
 
-        scanBtn.onclick = () => {
+        scanBtn.onclick = async () => {
             if(bridgeSocket) { bridgeSocket.close(); bridgeSocket = null; document.getElementById('scanBtnText').innerText = "Scan Tag"; return; }
-            bridgeSocket = new WebSocket('ws://localhost:8765');
+            
+            // Auto-launch bridge if not running
+            try {
+                await fetch('{{ route('bridge.start') }}');
+            } catch (e) {
+                console.error("Bridge start failed:", e);
+            }
+
+            bridgeSocket = new WebSocket('ws://localhost:8080'); // Port aligned with bridge_service.py
             document.getElementById('scanBtnText').innerText = "Listening...";
             bridgeSocket.onmessage = (e) => {
                 const data = JSON.parse(e.data);
-                if(data.tag_id) {
-                    rfidInput.value = data.tag_id;
+                if(data.tagId) { // Aligned with bridge_service.py key 'tagId'
+                    rfidInput.value = data.tagId;
                     Swal.fire({ toast:true, position:'top-end', icon:'success', title:'Tag Captured!', showConfirmButton:false, timer:1500 });
                     bridgeSocket.close();
                 }
             };
-            bridgeSocket.onerror = () => { Swal.fire('Error', 'RFID Bridge not found.', 'error'); bridgeSocket = null; document.getElementById('scanBtnText').innerText = "Scan Tag"; };
+            bridgeSocket.onerror = () => { 
+                Swal.fire('Error', 'RFID Bridge not found. Ensure bridge_service.py is running.', 'error'); 
+                bridgeSocket = null; 
+                document.getElementById('scanBtnText').innerText = "Scan Tag"; 
+            };
         };
 
         // Manual Mode Sync logic

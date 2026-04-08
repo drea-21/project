@@ -59,7 +59,7 @@
             </div>
 
             <p><strong>Next Step: Physical Tag Collection</strong></p>
-            <p>Please visit the <strong>MESO (Maintenance and Engineering Services Office)</strong> to receive your physical RFID tag. Our staff will assist you in installing and activating the tag for your vehicle.</p>
+            <p>Please visit the <strong>MESO (Maintenance and Engineering Services Office)</strong> to receive your physical RFID tag. Our personnel will assist you in installing and activating the tag for your vehicle.</p>
 
             <div class="important-note">
                 <strong>REMINDER:</strong> Please bring your <strong>Original University ID</strong> and your vehicle's <strong>OR/CR</strong> for final face-to-face validation before the tag is issued.
